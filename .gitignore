@@ -39,3 +39,11 @@ sysinfo.txt
 # Crashlytics generated file
 Assets/StreamingAssets/crashlytics-build.properties
 
+# Ignore large exported archive
+project-20250520T100002Z-1-001/
+
+# Ignore Unity's local Library cache
+Library/ArtifactDB/
+
+# Ignore Vuforia package tarball
+Packages/com.ptc.vuforia.engine-11.1.3.tgz
