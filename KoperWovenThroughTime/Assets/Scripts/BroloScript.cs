@@ -1,9 +1,9 @@
-using System.Collections;
+
 using UnityEngine;
 using UnityEngine.Video;
 using Vuforia;
 
-public class VideoWithAudio : MonoBehaviour
+public class VideoWithAudio6 : MonoBehaviour
 {
     public VideoPlayer videoPlayer;
     public GameObject manCharacter;
@@ -12,15 +12,12 @@ public class VideoWithAudio : MonoBehaviour
     public GameObject womanCharacter;
     public AudioSource womanAudioSource;
     public AudioClip womanAudioClip;
-    public GameObject locationCross;
 
+    public string locationKey;  // Assigned per target in Inspector
     private string SelectedLanguage;
     private bool hasPlayed = false;
 
     private ImageTargetBehaviour imageTargetBehaviour;
-
-    private bool hasStopped = false;
-
 
     void Start()
     {
@@ -54,13 +51,13 @@ public class VideoWithAudio : MonoBehaviour
     {
         if ((targetStatus.Status == Status.TRACKED || targetStatus.Status == Status.EXTENDED_TRACKED) && !hasPlayed)
         {
+            Debug.Log($"Target {behaviour.TargetName} detected. Playing video for: {locationKey}");
             PlayVideoAndAudio();
-            hasPlayed = true;
         }
         else if (targetStatus.Status == Status.NO_POSE)
         {
+            Debug.Log($"Target {behaviour.TargetName} lost. Stopping video for: {locationKey}");
             StopVideoAndAudio();
-            hasPlayed = false;
         }
     }
 
@@ -68,7 +65,6 @@ public class VideoWithAudio : MonoBehaviour
     {
         if (videoPlayer != null)
         {
-            Debug.Log("Playing video.");
             videoPlayer.Play();
         }
 
@@ -76,52 +72,36 @@ public class VideoWithAudio : MonoBehaviour
         {
             manAudioSource.clip = manAudioClip;
             manAudioSource.Play();
-            Debug.Log("Playing man audio.");
         }
         else if (SelectedLanguage == "si" && womanAudioClip != null && womanAudioSource != null)
         {
             womanAudioSource.clip = womanAudioClip;
             womanAudioSource.Play();
-            Debug.Log("Playing woman audio.");
         }
+
+        hasPlayed = true; 
     }
 
     private void StopVideoAndAudio()
     {
-        if (hasStopped)
-            return;  // Exit if already stopped
-
-        hasStopped = true;
-        Debug.Log("StopVideoAndAudio() called.");
-
-        // Stop audio
         if (manAudioSource != null && manAudioSource.isPlaying)
             manAudioSource.Stop();
 
         if (womanAudioSource != null && womanAudioSource.isPlaying)
             womanAudioSource.Stop();
 
-        // Destroy this GameObject (video + script + related content)
-        Destroy(gameObject);
+        hasPlayed = false; 
+
+        Destroy(gameObject); // Optional: if you want to clean up after play
     }
-
-
 
     private void OnVideoFinished(VideoPlayer vp)
     {
+        if (!hasPlayed) return; 
+
         StopVideoAndAudio();
 
-        if (locationCross != null)
-        {
-            locationCross.SetActive(true);
-            Debug.Log("Cross enabled for this location." + locationCross.name);
-
-        }
-        else
-        {
-            Debug.LogWarning("crossForThisLocation is not assigned.");
-        }
+       
+        MapManager.Instance.EnableCross(locationKey);
     }
-
-
 }
