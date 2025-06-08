@@ -9,14 +9,14 @@ public class LanguageSelect : MonoBehaviour
     {
         PlayerPrefs.SetString("SelectedLanguage", "en");
         PlayerPrefs.Save();
-        SceneManager.LoadScene("Project");
+        SceneManager.LoadScene("MainScene");
     }
 
     public void SelectSlovenian()
     {
         PlayerPrefs.SetString("SelectedLanguage", "si");
         PlayerPrefs.Save();
-        SceneManager.LoadScene("Project");
+        SceneManager.LoadScene("MainScene");
     }
    
 }
